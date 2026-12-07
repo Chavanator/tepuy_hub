@@ -1,0 +1,140 @@
+---
+import WhatsAppIcon from '../components/icons/WhatsAppIcon.astro';
+import { ogLocales, type Locale } from '../i18n/types';
+import { getAlternateLinks, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  canonical?: string;
+}
+
+const tr = useTranslations(Astro.props.lang);
+
+const {
+  lang,
+  title = tr.meta.home.title,
+  description = tr.meta.home.description,
+  ogImage = '/og-default.jpg',
+  noindex = false,
+  canonical,
+} = Astro.props;
+
+const canonicalUrl = canonical || new URL(Astro.url.pathname, Astro.site).toString();
+const alternates = getAlternateLinks(Astro.url.pathname);
+const defaultAlternate = alternates.find((alternate) => alternate.lang === 'es')?.path ?? '/es/';
+const ogLocale = ogLocales[lang];
+const whatsappHref = `https://wa.me/51954577301?text=${encodeURIComponent(tr.common.whatsappFloatMessage)}`;
+
+// Cache-buster para los estilos servidos desde /public (no pasan por Vite).
+const assetVersion = Date.now().toString(36);
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Aplicar tema guardado antes del primer pintado (evita flash) -->
+    <script is:inline>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('theme');
+          if (savedTheme === 'light' || savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#171B18" />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Alternates hreflang -->
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, Astro.site).toString()} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate, Astro.site).toString()} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tepuy Hub" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={ogLocale} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site).toString()} />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/brand/site.webmanifest" />
+    <link rel="mask-icon" href="/brand/safari-pinned-tab.svg" color="#F2BF63" />
+    <meta name="msapplication-TileColor" content="#171B18" />
+
+    <!-- Fonts: Fraunces + DM Sans via Google Fonts (preconnect + preload) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" /></noscript>
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href={`/styles/global.css?v=${assetVersion}`} />
+  </head>
+  <body class="bg-bg text-text antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-ink focus:font-semibold"
+    >
+      {lang === 'es' ? 'Saltar al contenido' : lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}
+    </a>
+
+    <slot />
+
+    <!-- CTA flotante de WhatsApp (global) -->
+    <a
+      href={whatsappHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="whatsapp-float"
+      aria-label={tr.common.whatsappFloat}
+      data-analytics-event="whatsapp_float_click"
+    >
+      <WhatsAppIcon class="h-7 w-7" />
+    </a>
+
+    <!-- Analytics stub - configurable at runtime -->
+    <script is:inline>
+      (function () {
+        window.tepuyAnalytics = {
+          track: function (eventName, params) {
+            if (window.PUBLIC_GA_ID) {
+              console.debug('[Analytics]', eventName, params);
+            } else {
+              console.debug('[Analytics:dev]', eventName, params);
+            }
+          },
+        };
+      })();
+    </script>
+  </body>
+</html>

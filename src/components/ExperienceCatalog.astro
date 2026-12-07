@@ -1,0 +1,246 @@
+---
+import { experiences } from '../data/experiences';
+import type { Locale } from '../i18n/types';
+import { useTranslations } from '../i18n/utils';
+import ExperienceCard from './shared/ExperienceCard.astro';
+
+interface Props {
+  lang: Locale;
+  showHeader?: boolean;
+  showDetails?: boolean;
+  showDuration?: boolean;
+  showIncludesStrip?: boolean;
+}
+
+const { lang, showHeader = true, showDetails = false, showDuration = false, showIncludesStrip = false } = Astro.props;
+const tr = useTranslations(lang);
+
+const publishedExperiences = experiences.filter((e) => e.publicationStatus === 'published');
+const categories = ['all', ...new Set(publishedExperiences.map((e) => e.category))] as const;
+const locations = ['all', ...new Set(publishedExperiences.map((e) => e.location))] as const;
+const durations = ['all', 'medio-dia', 'dia-completo', '2d1n', 'flexible'] as const;
+---
+
+<section id="servicios" class="container-shared py-12 md:py-16" aria-labelledby="catalog-title">
+  {showHeader && (
+    <header class="mb-10 md:mb-12 text-center">
+      <h2 id="catalog-title" class="font-heading text-h2-responsive text-text">{tr.home.catalog.title}</h2>
+      <p class="mt-3 max-w-2xl mx-auto text-p-responsive text-text-muted">{tr.home.catalog.subtitle}</p>
+    </header>
+  )}
+
+  <div class="mb-8 flex flex-col gap-5">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="filter-pills-container flex flex-wrap justify-center lg:justify-start gap-2" role="group" aria-label={tr.services.filterCategory}>
+        {categories.map((category) => (
+          <button
+            type="button"
+            class:list={['filter-pill', { active: category === 'all' }]}
+            data-filter="category"
+            data-value={category}
+            aria-pressed={category === 'all' ? 'true' : 'false'}
+          >
+            {category === 'all' ? tr.common.all : tr.common.categories[category]}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-3">
+        {showDuration && (
+          <div>
+            <label for="filter-duration" class="sr-only">{tr.services.filterDuration}</label>
+            <select
+              id="filter-duration"
+              name="duration"
+              class="w-full md:w-52 px-4 py-2.5 bg-surface-elevated border border-border rounded-full text-text focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all appearance-none cursor-pointer"
+            >
+              {durations.map((duration) => (
+                <option value={duration}>
+                  {duration === 'all' ? tr.common.allDurations : tr.services.durations[duration]}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label for="filter-location" class="sr-only">{tr.services.filterLocation}</label>
+          <select
+            id="filter-location"
+            name="location"
+            class="w-full md:w-56 px-4 py-2.5 bg-surface-elevated border border-border rounded-full text-text focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all appearance-none cursor-pointer"
+          >
+            <option value="all">{tr.common.allLocations}</option>
+            {locations.filter((l) => l !== 'all').map((location) => (
+              <option value={location}>
+                {location === 'pachar'
+                  ? 'Pachar, Urubamba'
+                  : location === 'pitumarca'
+                    ? 'Pitumarca, Cusco'
+                    : location === 'pumahuanca'
+                      ? 'Pumahuanca, Urubamba'
+                      : location === 'urubamba'
+                        ? 'Urubamba'
+                        : 'Valle Sagrado'}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          id="clear-filters"
+          class="btn-ghost px-4 py-2 whitespace-nowrap hidden"
+          aria-label={tr.common.clearFilters}
+          disabled
+        >
+          {tr.common.clearFilters}
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center lg:justify-start" aria-live="polite" aria-atomic="true">
+      <p id="results-count" class="text-nav-custom text-text-muted" role="status">
+        <span id="results-number" class="font-heading text-h3-responsive text-accent">0</span>
+        <span>{tr.services.results}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" role="list" id="experience-cards">
+    {publishedExperiences.map((exp) => (
+      <ExperienceCard experience={exp} lang={lang} showDetails={showDetails} />
+    ))}
+
+    <div id="empty-state" class="col-span-full hidden text-center py-16" role="status" aria-live="polite">
+      <svg class="mx-auto w-14 h-14 text-border mb-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        <line x1="6" y1="9" x2="18" y2="9"/>
+      </svg>
+      <h3 class="font-heading text-h3-responsive text-text mb-3">{tr.services.emptyTitle}</h3>
+      <p class="text-p-responsive text-text-muted mb-6 max-w-sm mx-auto">{tr.services.emptyText}</p>
+      <button type="button" id="reset-filters-empty" class="text-accent underline underline-offset-2 hover:no-underline font-medium">
+        {tr.services.reset}
+      </button>
+    </div>
+  </div>
+
+  {showIncludesStrip && (
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+      {tr.services.includesItems.map((item) => (
+        <article class="rounded-radius-xl border border-border bg-surface p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent/10">
+            <svg class="h-5 w-5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <h3 class="font-heading text-lg text-text">{item.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">{item.text}</p>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+
+<script is:inline>
+  (() => {
+    const catalog = document.getElementById('experience-cards');
+    if (!catalog) return;
+
+    const locationSelect = document.getElementById('filter-location');
+    const durationSelect = document.getElementById('filter-duration');
+    const clearBtn = document.getElementById('clear-filters');
+    const resultsNumber = document.getElementById('results-number');
+    const emptyState = document.getElementById('empty-state');
+    const resetEmptyBtn = document.getElementById('reset-filters-empty');
+    const pillButtons = Array.from(document.querySelectorAll('.filter-pill'));
+    const cards = Array.from(catalog.querySelectorAll('article[data-experience-id]'));
+
+    let activeCategory = 'all';
+    let activeLocation = 'all';
+    let activeDuration = 'all';
+
+    const locationGroups = {
+      'valle-sagrado': ['pachar', 'pumahuanca', 'urubamba'],
+    };
+
+    function hasActiveFilters() {
+      return activeCategory !== 'all' || activeLocation !== 'all' || activeDuration !== 'all';
+    }
+
+    function matchesLocation(cardLocation) {
+      if (activeLocation === 'all') return true;
+      const group = locationGroups[activeLocation];
+      return group ? group.includes(cardLocation) : cardLocation === activeLocation;
+    }
+
+    function updatePillStates() {
+      pillButtons.forEach((btn) => {
+        const isActive = btn.dataset.filter === 'category' && btn.dataset.value === activeCategory;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+
+    function filterExperiences() {
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+        const matchesLoc = matchesLocation(card.dataset.location || '');
+        const matchesDuration = activeDuration === 'all' || card.dataset.duration === activeDuration;
+        const isMatch = matchesCategory && matchesLoc && matchesDuration;
+
+        card.style.display = isMatch ? 'flex' : 'none';
+        if (isMatch) visibleCount += 1;
+      });
+
+      if (resultsNumber) resultsNumber.textContent = String(visibleCount);
+      if (emptyState) emptyState.classList.toggle('hidden', visibleCount > 0);
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !hasActiveFilters());
+        clearBtn.disabled = !hasActiveFilters();
+      }
+
+      updatePillStates();
+      window.tepuyAnalytics?.track('catalog_filter_change', {
+        category: activeCategory,
+        location: activeLocation,
+        duration: activeDuration,
+      });
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      activeLocation = 'all';
+      activeDuration = 'all';
+      if (locationSelect) locationSelect.value = 'all';
+      if (durationSelect) durationSelect.value = 'all';
+      filterExperiences();
+    }
+
+    pillButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.filter === 'category') activeCategory = btn.dataset.value;
+        filterExperiences();
+      });
+    });
+
+    locationSelect?.addEventListener('change', () => {
+      activeLocation = locationSelect.value;
+      filterExperiences();
+    });
+
+    durationSelect?.addEventListener('change', () => {
+      activeDuration = durationSelect.value;
+      filterExperiences();
+    });
+
+    clearBtn?.addEventListener('click', resetFilters);
+    resetEmptyBtn?.addEventListener('click', resetFilters);
+
+    filterExperiences();
+  })();
+</script>

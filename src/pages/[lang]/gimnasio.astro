@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import PageHero from '../../components/PageHero.astro';
+import WhatsAppIcon from '../../components/icons/WhatsAppIcon.astro';
+import { gymPhotos, gymRates, gymRental, gymPrograms } from '../../data/gym';
+import { pickLocalized } from '../../data/types';
+import { locales, type Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = useTranslations(lang);
+
+const programIcons: Record<string, string> = {
+  kids: '<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',
+  women: '<path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path d="M12 12v10M8 18h8"/>',
+  workshop: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+};
+---
+
+<Base lang={lang} title={tr.meta.gym.title} description={tr.meta.gym.description} ogImage="/media/gimnasio/gym-wall.jpg">
+  <Header lang={lang} />
+
+  <main id="main-content">
+    <PageHero
+      eyebrow={tr.gym.eyebrow}
+      title={tr.gym.title}
+      subtitle={tr.gym.subtitle}
+      ctaLabel={tr.gym.cta}
+      ctaHref={`/${lang}/contacto?service=climbing`}
+    />
+
+    <section class="container-shared py-16 md:py-20" aria-labelledby="gym-gallery-title">
+      <header class="mx-auto mb-10 max-w-2xl text-center">
+        <h2 id="gym-gallery-title" class="font-heading text-h2-responsive text-text">{tr.gym.galleryTitle}</h2>
+        <p class="mt-3 text-p-responsive text-text-muted">{tr.gym.gallerySubtitle}</p>
+      </header>
+
+      <div class="grid auto-rows-[170px] grid-cols-2 gap-4 md:auto-rows-[220px] md:grid-cols-4">
+        {gymPhotos.map((photo, index) => (
+          <figure class:list={['overflow-hidden rounded-radius-xl border border-border', index === 0 ? 'col-span-2 row-span-2' : '']}>
+            <img
+              src={photo.src}
+              alt={pickLocalized(photo.alt, lang)}
+              class="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="border-y border-border bg-surface py-16 md:py-20" aria-labelledby="gym-rates-title">
+      <div class="container-shared">
+        <header class="mx-auto mb-10 max-w-2xl text-center">
+          <h2 id="gym-rates-title" class="font-heading text-h2-responsive text-text">{tr.gym.ratesTitle}</h2>
+          <p class="mt-3 text-p-responsive text-text-muted">{tr.gym.ratesSubtitle}</p>
+        </header>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {gymRates.map((rate, index) => (
+            <article class:list={['flex flex-col rounded-radius-xl border border-border bg-bg p-6', index === 4 ? 'sm:col-span-2 lg:col-span-1' : '']}>
+              <h3 class="font-heading text-lg text-text">{pickLocalized(rate.name, lang)}</h3>
+              <p class="mt-4 font-heading text-4xl font-semibold text-accent">
+                {rate.from && <span class="mr-2 align-middle font-body text-sm font-medium uppercase tracking-wide text-text-dim">{tr.common.from}</span>}
+                {rate.price}
+              </p>
+              <p class="mt-3 flex-1 text-sm text-text-muted">{pickLocalized(rate.note, lang)}</p>
+              <a href={`/${lang}/contacto?service=climbing&plan=${rate.id}`} class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent-light">
+                {tr.gym.bookPlan}
+                <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </article>
+          ))}
+        </div>
+
+        <div class="mt-10 rounded-radius-xl border border-border bg-bg p-6">
+          <h3 class="font-heading text-xl text-text">{tr.gym.rentalTitle}</h3>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {gymRental.map((item) => (
+              <div class="flex items-center justify-between rounded-radius-lg bg-surface-elevated px-4 py-3">
+                <span class="text-sm text-text-muted">{pickLocalized(item.name, lang)}</span>
+                <span class="font-heading text-lg text-accent">{item.price}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container-shared py-16 md:py-20" aria-labelledby="gym-programs-title">
+      <h2 id="gym-programs-title" class="mb-10 text-center font-heading text-h2-responsive text-text">{tr.gym.programsTitle}</h2>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {gymPrograms.map((program) => (
+          <article class="rounded-radius-xl border border-border bg-surface p-6">
+            <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent/10">
+              <svg class="h-5 w-5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" set:html={programIcons[program.icon]} />
+            </span>
+            <h3 class="font-heading text-xl text-text">{pickLocalized(program.title, lang)}</h3>
+            <p class="mt-3 text-sm leading-relaxed text-text-muted">{pickLocalized(program.text, lang)}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 items-center gap-8 rounded-radius-2xl border border-border bg-surface p-8 md:grid-cols-2 md:p-10">
+        <div>
+          <h2 class="font-heading text-h2-responsive text-text">{tr.gym.locationTitle}</h2>
+          <p class="mt-3 text-p-responsive text-text-muted">{tr.gym.locationText}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href={`/${lang}/contacto?service=climbing`} class="btn-hero-primary">{tr.gym.cta}</a>
+            <a href="https://wa.me/51954577301" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              <WhatsAppIcon class="h-5 w-5 text-[#25D366]" />
+              {tr.contact.whatsapp}
+            </a>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-radius-xl border border-border">
+          <iframe
+            title={tr.contact.mapTitle}
+            src="https://www.google.com/maps?q=Urubamba,+Cusco,+Peru&output=embed"
+            class="h-64 w-full grayscale"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+</Base>

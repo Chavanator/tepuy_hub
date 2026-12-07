@@ -1,0 +1,495 @@
+---
+import WhatsAppIcon from '../icons/WhatsAppIcon.astro';
+import { locales, languageNames, type Locale } from '../../i18n/types';
+import { stripLocalePrefix, switchLangUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+
+const logoDark = '/brand/logo-b.png'; // blanco para tema oscuro
+
+const navItems = [
+  { key: 'services', path: 'servicios', href: `/${lang}/servicios`, label: tr.nav.services },
+  { key: 'hostel', path: 'hostal', href: `/${lang}/hostal`, label: tr.nav.hostel },
+  { key: 'gym', path: 'gimnasio', href: `/${lang}/gimnasio`, label: tr.nav.gym },
+  { key: 'events', path: 'eventos', href: `/${lang}/eventos`, label: tr.nav.events },
+  { key: 'topos', path: 'topos', href: `/${lang}/topos`, label: tr.nav.topos },
+] as const;
+
+const currentPath = stripLocalePrefix(Astro.url.pathname);
+
+const languageOptions = locales.map((code) => ({
+  code,
+  label: code.toUpperCase(),
+  name: languageNames[code],
+  href: switchLangUrl(Astro.url.pathname, Astro.url.search, code),
+  selected: code === lang,
+}));
+---
+
+<header
+  id="main-header"
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 h-20"
+  role="banner"
+>
+  <nav
+    class="container-shared flex h-full items-center justify-between gap-6"
+    aria-label={tr.nav.mainNav}
+  >
+    <!-- ZONA IZQUIERDA: Identidad de Marca -->
+    <div class="flex items-center gap-4 shrink-0" role="group" aria-label={tr.nav.brand}>
+      <a href={`/${lang}/`} class="flex items-center gap-3" aria-label={`Tepuy Hub - ${tr.nav.home}`}>
+        <img
+          src={logoDark}
+          alt="Tepuy Hub"
+          class="h-10 w-auto max-h-[40px] transition-opacity duration-500 drop-shadow-lg logo-theme"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <span class="hidden lg:block font-heading text-h3-responsive font-medium tracking-tight text-header-text">
+          Tepuy Hub
+        </span>
+      </a>
+    </div>
+
+    <!-- ZONA CENTRAL: Navegación Principal -->
+    <div class="hidden lg:flex flex-1 justify-center">
+      <ul class="flex items-center gap-7" role="menubar">
+        {navItems.map((item) => (
+          <li role="none">
+            <a
+              href={item.href}
+              class="nav-link text-nav-custom relative py-2 text-header-text/90 hover:text-header-text transition-colors duration-300"
+              role="menuitem"
+              aria-current={currentPath === `/${item.path}` || currentPath.startsWith(`/${item.path}/`) ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <span class="nav-underline absolute bottom-0 left-0 right-0 h-0.5 bg-accent scale-x-0 origin-center transition-transform duration-300"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- ZONA DERECHA: Controles Utilitarios + Conversión -->
+    <div class="flex items-center gap-3 shrink-0" role="group" aria-label={tr.nav.controls}>
+      <!-- Theme Toggle -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="btn-ghost p-2 rounded-radius-lg text-header-text/90 hover:text-header-text"
+        aria-label={tr.nav.changeTheme}
+        title={tr.nav.changeTheme}
+      >
+        <span class="theme-sun" data-theme="dark" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </span>
+        <span class="theme-moon hidden" data-theme="light" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+      </button>
+
+      <div class="hidden lg:block w-px h-6 bg-divider" aria-hidden="true"></div>
+
+      <!-- Language Selector -->
+      <div class="relative" role="group" aria-label={tr.nav.language}>
+        <button
+          type="button"
+          id="lang-toggle"
+          class="btn-ghost px-3 py-1.5 text-nav-custom min-w-[64px] justify-between gap-1.5 text-header-text/90 hover:text-header-text"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label={tr.nav.language}
+        >
+          <span id="current-lang" class="font-medium">{lang.toUpperCase()}</span>
+          <svg class="w-4 h-4 shrink-0 text-header-text/70" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <ul
+          id="lang-menu"
+          class="absolute right-0 top-full mt-2 w-40 bg-surface-elevated border border-border rounded-radius-lg shadow-xl opacity-0 invisible translate-y-1 transition-all duration-200 z-50"
+          role="listbox"
+          aria-label={tr.nav.language}
+        >
+          {languageOptions.map((option) => (
+            <li role="option" aria-selected={option.selected}>
+              <a
+                href={option.href}
+                class="flex w-full items-center justify-between px-4 py-2 text-nav-custom text-left text-text hover:bg-accent/10 hover:text-accent transition-colors first:rounded-t-radius-lg last:rounded-b-radius-lg"
+                data-lang-link={option.code}
+                aria-current={option.selected ? 'true' : undefined}
+              >
+                <span>{option.label} - {option.name}</span>
+                {option.selected && (
+                  <svg class="w-4 h-4 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="hidden lg:block w-px h-6 bg-divider" aria-hidden="true"></div>
+
+      <!-- Botón Reservar -->
+      <a
+        href={`/${lang}/contacto`}
+        class="btn-reservar hidden lg:inline-flex"
+        data-analytics-event="header_reservar_click"
+      >
+        <span>{tr.nav.book}</span>
+      </a>
+
+      <!-- Mobile menu button -->
+      <button
+        type="button"
+        class="lg:hidden btn-ghost p-2 shrink-0 text-header-text/90 hover:text-header-text"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={tr.nav.openMenu}
+        data-mobile-menu-toggle
+      >
+        <svg class="w-6 h-6 text-header-text" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Drawer -->
+  <div
+    id="mobile-menu"
+    class="fixed inset-0 z-[60] lg:hidden translate-x-full transition-transform duration-300 ease-out bg-bg/95 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-label={tr.nav.mainNav}
+    data-mobile-menu
+  >
+    <div class="flex h-full flex-col">
+      <div class="flex h-20 items-center justify-between px-6 border-b border-border">
+        <div class="flex items-center gap-3">
+          <img src={logoDark} alt="Tepuy Hub" class="h-10 w-auto logo-theme" />
+          <span class="font-heading text-h3-responsive font-medium text-header-text">Tepuy Hub</span>
+        </div>
+        <button
+          type="button"
+          class="btn-ghost p-2 text-header-text/90 hover:text-header-text"
+          aria-label={tr.nav.closeMenu}
+          data-mobile-menu-close
+        >
+          <svg class="w-6 h-6 text-header-text" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 px-6 py-8 overflow-y-auto" aria-label={tr.nav.mainNav}>
+        <ul class="flex flex-col gap-3" role="menubar">
+          {navItems.map((item) => (
+            <li role="none">
+              <a
+                href={item.href}
+                class="btn-nav w-full justify-start px-6 py-4 text-lg rounded-radius-lg text-header-text"
+                role="menuitem"
+                data-mobile-menu-link
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li role="none">
+            <a
+              href={`/${lang}/contacto`}
+              class="btn-nav w-full justify-start px-6 py-4 text-lg rounded-radius-lg text-header-text"
+              role="menuitem"
+              data-mobile-menu-link
+            >
+              {tr.nav.contact}
+            </a>
+          </li>
+        </ul>
+
+        <a
+          href={`/${lang}/contacto`}
+          class="btn-reservar w-full justify-center mt-4"
+          data-analytics-event="header_reservar_click"
+          data-mobile-menu-link
+        >
+          <span>{tr.nav.book}</span>
+        </a>
+
+        <div class="mt-8 pt-8 border-t border-border space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-nav-custom text-header-text/70">{tr.nav.theme}</span>
+            <button
+              type="button"
+              id="theme-toggle-mobile"
+              class="btn-ghost p-2 rounded-radius-lg text-header-text/90 hover:text-header-text"
+              aria-label={tr.nav.changeTheme}
+            >
+              <span class="theme-sun" data-theme="dark" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              </span>
+              <span class="theme-moon hidden" data-theme="light" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-nav-custom text-header-text/70">{tr.nav.language}</span>
+            <select
+              id="lang-select-mobile"
+              class="bg-surface-elevated border border-border rounded-radius-lg px-4 py-2 text-nav-custom text-text focus:border-accent focus:outline-none"
+              aria-label={tr.nav.language}
+            >
+              {languageOptions.map((option) => (
+                <option value={option.href} selected={option.selected}>
+                  {option.label} - {option.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-border space-y-4">
+          <a href="https://instagram.com/tepuy_escaladacusco" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-nav-custom text-header-text/70 hover:text-header-text transition-colors">
+            <svg class="w-5 h-5 text-header-text" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>{tr.footer.instagram}</span>
+          </a>
+          <a href="https://wa.me/51954577301" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-nav-custom text-header-text/70 hover:text-header-text transition-colors">
+            <WhatsAppIcon class="h-5 w-5 text-[#25D366]" />
+            <span>{tr.footer.whatsapp}</span>
+          </a>
+          <a href="https://maps.app.goo.gl/TXJ13j46s3g2qdm47" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-nav-custom text-header-text/70 hover:text-header-text transition-colors">
+            <svg class="w-5 h-5 text-header-text" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>{tr.footer.location}</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <div
+    class="fixed inset-0 z-50 lg:hidden hidden opacity-0 transition-opacity duration-300 bg-ink/60"
+    aria-hidden="true"
+    data-mobile-menu-backdrop
+  ></div>
+</header>
+
+<script is:inline>
+  (function () {
+    function updateThemeIcons(theme) {
+      document.querySelectorAll('.theme-sun').forEach((el) => el.classList.toggle('hidden', theme === 'light'));
+      document.querySelectorAll('.theme-moon').forEach((el) => el.classList.toggle('hidden', theme === 'dark'));
+    }
+
+    function updateLogos(theme) {
+      document.querySelectorAll('.logo-theme').forEach((img) => {
+        img.src = theme === 'dark' ? '/brand/logo-b.png' : '/brand/logo-n.png';
+      });
+    }
+
+    function updateHeaderState(theme) {
+      const header = document.getElementById('main-header');
+      if (!header) return;
+      if (theme === 'light') {
+        header.setAttribute('data-scrolled', 'true');
+        return;
+      }
+      header.setAttribute('data-scrolled', window.scrollY > 30 ? 'true' : 'false');
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      updateThemeIcons(theme);
+      updateLogos(theme);
+      updateHeaderState(theme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    }
+
+    function openLangMenu() {
+      const menu = document.getElementById('lang-menu');
+      const toggle = document.getElementById('lang-toggle');
+      if (!menu || !toggle) return;
+      menu.classList.remove('opacity-0', 'invisible', 'translate-y-1');
+      menu.classList.add('opacity-100', 'visible', 'translate-y-0');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeLangMenu() {
+      const menu = document.getElementById('lang-menu');
+      const toggle = document.getElementById('lang-toggle');
+      if (!menu || !toggle) return;
+      menu.classList.add('opacity-0', 'invisible', 'translate-y-1');
+      menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    // Tema inicial (Base ya lo aplicó antes del pintado; aquí sólo sincronizamos iconos).
+    const initialTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(initialTheme);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+    });
+
+    document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
+
+    const langToggle = document.getElementById('lang-toggle');
+    langToggle?.addEventListener('click', () => {
+      const expanded = langToggle.getAttribute('aria-expanded') === 'true';
+      expanded ? closeLangMenu() : openLangMenu();
+    });
+
+    // Conservar query string y hash al cambiar de idioma, y recordar la preferencia.
+    function langHref(href) {
+      const url = new URL(href, window.location.origin);
+      url.search = window.location.search;
+      url.hash = '';
+      return url.pathname + url.search;
+    }
+
+    document.querySelectorAll('[data-lang-link]').forEach((link) => {
+      const href = link.getAttribute('href') || '/';
+      link.setAttribute('href', langHref(href));
+      link.addEventListener('click', () => {
+        localStorage.setItem('lang', link.getAttribute('data-lang-link') || 'es');
+        if (window.location.hash) {
+          link.href = langHref(href) + window.location.hash;
+        }
+      });
+    });
+
+    document.querySelectorAll('#lang-select-mobile option').forEach((option) => {
+      option.value = langHref(option.value || '/');
+    });
+
+    document.getElementById('lang-select-mobile')?.addEventListener('change', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLSelectElement && target.value) {
+        window.location.href = target.value + window.location.hash;
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const menu = document.getElementById('lang-menu');
+      const toggle = document.getElementById('lang-toggle');
+      const target = event.target;
+      if (menu && toggle && target instanceof Node && !menu.contains(target) && !toggle.contains(target)) {
+        closeLangMenu();
+      }
+    });
+
+    // Mobile menu
+    const toggleBtn = document.querySelector('[data-mobile-menu-toggle]');
+    const menu = document.querySelector('[data-mobile-menu]');
+    const backdrop = document.querySelector('[data-mobile-menu-backdrop]');
+    const closeBtn = document.querySelector('[data-mobile-menu-close]');
+    const mobileLinks = document.querySelectorAll('[data-mobile-menu-link]');
+
+    function openMenu() {
+      menu?.classList.remove('translate-x-full');
+      menu?.classList.add('translate-x-0');
+      backdrop?.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop?.classList.remove('opacity-0');
+        backdrop?.classList.add('opacity-100');
+      });
+      toggleBtn?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      menu?.classList.remove('translate-x-0');
+      menu?.classList.add('translate-x-full');
+      backdrop?.classList.remove('opacity-100');
+      backdrop?.classList.add('opacity-0');
+      setTimeout(() => backdrop?.classList.add('hidden'), 400);
+      toggleBtn?.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      menu?.classList.contains('translate-x-0') ? closeMenu() : openMenu();
+    });
+    closeBtn?.addEventListener('click', closeMenu);
+    backdrop?.addEventListener('click', closeMenu);
+    mobileLinks.forEach((link) => link.addEventListener('click', closeMenu));
+
+    menu?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = menu.querySelectorAll('a[href], button, select, [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      const underline = link.querySelector('.nav-underline');
+      if (!(underline instanceof HTMLElement)) return;
+      link.addEventListener('mouseenter', () => (underline.style.transform = 'scaleX(1)'));
+      link.addEventListener('mouseleave', () => (underline.style.transform = 'scaleX(0)'));
+    });
+
+    const header = document.getElementById('main-header');
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!header) return;
+        if (document.documentElement.getAttribute('data-theme') === 'light') {
+          header.setAttribute('data-scrolled', 'true');
+        } else {
+          header.setAttribute('data-scrolled', window.scrollY > 30 ? 'true' : 'false');
+        }
+      },
+      { passive: true },
+    );
+  })();
+</script>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg-pumahuanca" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171B18"/>
+      <stop offset="100%" stop-color="#262D27"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-pumahuanca)"/>
+  <!-- Montañas trekking + campamento -->
+  <g stroke="#E5B85C" stroke-width="1.5" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 520 C100 480 160 420 220 340 C280 260 340 180 400 120"/>
+    <path d="M140 520 C180 480 240 420 300 340 C360 260 420 180 480 120"/>
+    <path d="M220 520 C260 480 320 420 380 340 C440 260 500 180 560 120"/>
+    <path d="M300 520 C340 480 400 420 460 340 C520 260 580 180 640 120"/>
+    <path d="M380 520 C420 480 480 420 540 340 C600 260 660 180 720 120"/>
+    <path d="M460 520 C500 480 560 420 620 340 C680 260 740 180 800 120"/>
+  </g>
+  <!-- Sendero -->
+  <g stroke="#E5B85C" stroke-width="1" opacity="0.25" fill="none" stroke-linecap="round" stroke-dasharray="8,8">
+    <path d="M650 500 Q600 400 500 320 Q400 240 320 180 Q240 120 180 80"/>
+  </g>
+  <!-- Carpas -->
+  <g stroke="#E5B85C" stroke-width="1" opacity="0.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 480 L200 440 L220 480 Z"/>
+    <path d="M240 480 L260 440 L280 480 Z"/>
+    <path d="M300 480 L320 440 L340 480 Z"/>
+  </g>
+</svg>

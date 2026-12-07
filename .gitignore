@@ -1,0 +1,36 @@
+
+# Dependencies
+node_modules/
+
+# Build
+dist/
+.astro/
+
+# Cloudflare
+.wrangler/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local archives
+*.zip
+
+# Dependencies
+node_modules/
+
+# Astro
+.astro/
+dist/
+
+# Cloudflare
+.wrangler/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Archives
+*.zip

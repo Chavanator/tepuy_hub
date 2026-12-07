@@ -1,0 +1,214 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import PageHero from '../../components/PageHero.astro';
+import EventsCalendar from '../../components/EventsCalendar.astro';
+import { communityEvents } from '../../data/events';
+import { pickLocalized } from '../../data/types';
+import { locales, type Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = useTranslations(lang);
+
+const featured = communityEvents.find((event) => event.featured) ?? communityEvents[0];
+const upcoming = communityEvents.filter((event) => event.slug !== featured.slug);
+
+const filters = [
+  { value: 'all', label: tr.events.filters.all },
+  { value: 'community', label: tr.events.filters.community },
+  { value: 'workshops', label: tr.events.filters.workshops },
+  { value: 'rock', label: tr.events.filters.rock },
+] as const;
+
+const weeklyIcons = [
+  '<path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path d="M12 12v10M8 18h8"/>',
+  '<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',
+  '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/><circle cx="12" cy="12" r="10"/>',
+];
+---
+
+<Base lang={lang} title={tr.meta.events.title} description={tr.meta.events.description} ogImage="/images/experiences/eventos.webp">
+  <Header lang={lang} />
+
+  <main id="main-content">
+    <PageHero
+      eyebrow={tr.events.eyebrow}
+      title={tr.events.title}
+      subtitle={tr.events.subtitle}
+      image="/images/experiences/eventos.webp"
+      imageAlt={pickLocalized(featured.title, lang)}
+      ctaLabel={tr.events.register}
+      ctaHref={`/${lang}/contacto?service=adventure&activity=${featured.slug}`}
+    />
+
+    <section class="container-shared py-16 md:py-20" aria-labelledby="featured-event-title">
+      <p class="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-warm)]">
+        {tr.events.featured}
+      </p>
+      <article class="grid grid-cols-1 overflow-hidden rounded-radius-2xl border border-border bg-surface lg:grid-cols-2">
+        <div class="relative min-h-[260px] overflow-hidden lg:min-h-[360px]">
+          <img
+            src={featured.image}
+            alt={pickLocalized(featured.title, lang)}
+            class="absolute inset-0 h-full w-full object-cover"
+            loading="eager"
+            decoding="async"
+          />
+          <span class="absolute left-5 top-5 inline-flex items-center rounded-full bg-accent/90 px-3 py-1 text-xs font-semibold text-ink">
+            {featured.status === 'open' ? tr.events.statusOpen : tr.events.statusSoon}
+          </span>
+        </div>
+        <div class="flex flex-col justify-center p-7 md:p-10">
+          <p class="text-sm font-medium uppercase tracking-wide text-accent">{pickLocalized(featured.dateLabel, lang)}</p>
+          <h2 id="featured-event-title" class="mt-3 font-heading text-h2-responsive text-text">
+            {pickLocalized(featured.title, lang)}
+          </h2>
+          <p class="mt-4 text-p-responsive leading-relaxed text-text-muted">
+            {pickLocalized(featured.description, lang)}
+          </p>
+          <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="text-text-dim">{tr.common.location}</dt>
+              <dd class="mt-1 text-text">{pickLocalized(featured.location, lang)}</dd>
+            </div>
+            <div>
+              <dt class="text-text-dim">{tr.common.from}</dt>
+              <dd class="mt-1 text-text">{pickLocalized(featured.price, lang)}</dd>
+            </div>
+          </dl>
+          <a
+            href={`/${lang}/contacto?service=adventure&activity=${featured.slug}`}
+            class="btn-hero-primary mt-7 self-start"
+          >
+            {tr.events.register}
+            <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <EventsCalendar lang={lang} />
+
+    <section class="border-y border-border bg-surface py-16 md:py-20" aria-labelledby="upcoming-events-title">
+      <div class="container-shared">
+        <header class="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 id="upcoming-events-title" class="font-heading text-h2-responsive text-text">
+              {tr.events.title}
+            </h2>
+            <p class="mt-3 max-w-xl text-p-responsive text-text-muted">{tr.events.subtitle}</p>
+          </div>
+          <div class="filter-pills-container flex flex-wrap gap-2" role="group" aria-label={tr.events.filters.all}>
+            {filters.map((filter) => (
+              <button
+                type="button"
+                class:list={['filter-pill', { active: filter.value === 'all' }]}
+                data-event-filter={filter.value}
+                aria-pressed={filter.value === 'all' ? 'true' : 'false'}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        <p class="mb-6 text-sm text-text-muted" role="status" aria-live="polite">
+          <span data-event-count class="font-heading text-lg text-accent">{upcoming.length}</span>
+          {' '}
+          {tr.events.filters.upcoming.toLowerCase()}
+        </p>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" data-event-grid>
+          {upcoming.map((event) => (
+            <article
+              class="group flex flex-col overflow-hidden rounded-radius-xl border border-border bg-bg transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl"
+              data-event-card
+              data-event-category={event.category}
+            >
+              <div class="relative aspect-[16/10] overflow-hidden">
+                <img
+                  src={event.image}
+                  alt={pickLocalized(event.title, lang)}
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class:list={[
+                  'absolute left-4 top-4 inline-flex rounded-full px-3 py-1 text-[0.7rem] font-semibold',
+                  event.status === 'open' ? 'bg-accent text-ink' : 'bg-ink/80 text-white',
+                ]}>
+                  {event.status === 'open' ? tr.events.statusOpen : tr.events.statusSoon}
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-6">
+                <p class="text-xs font-semibold uppercase tracking-wide text-accent">
+                  {pickLocalized(event.dateLabel, lang)}
+                </p>
+                <h3 class="mt-2 font-heading text-xl text-text">{pickLocalized(event.title, lang)}</h3>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-text-muted">
+                  {pickLocalized(event.description, lang)}
+                </p>
+                <div class="mt-5 flex items-center justify-between gap-4 border-t border-border/60 pt-4">
+                  <span class="text-sm text-text-dim">{pickLocalized(event.price, lang)}</span>
+                  <a
+                    href={`/${lang}/contacto?service=adventure&activity=${event.slug}`}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-light"
+                  >
+                    {tr.events.register}
+                    <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p class="hidden py-14 text-center text-text-muted" data-event-empty role="status">
+          {tr.events.emptyText}
+        </p>
+      </div>
+    </section>
+
+    <section class="container-shared py-16 md:py-20" aria-labelledby="weekly-events-title">
+      <header class="mx-auto mb-10 max-w-2xl text-center">
+        <h2 id="weekly-events-title" class="font-heading text-h2-responsive text-text">{tr.events.weeklyTitle}</h2>
+        <p class="mt-3 text-p-responsive text-text-muted">{tr.events.weeklySubtitle}</p>
+      </header>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {tr.events.weekly.map((activity, index) => (
+          <article class="rounded-radius-xl border border-border bg-surface p-6">
+            <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent/10">
+              <svg class="h-5 w-5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" set:html={weeklyIcons[index]} />
+            </span>
+            <h3 class="font-heading text-xl text-text">{activity.title}</h3>
+            <p class="mt-3 text-sm leading-relaxed text-text-muted">{activity.text}</p>
+            <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-accent">{activity.schedule}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href={`/${lang}/contacto?service=adventure`} class="btn-hero-primary">
+          {tr.events.register}
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import '../../scripts/events.client';
+</script>

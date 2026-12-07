@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg-pachar" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171B18"/>
+      <stop offset="100%" stop-color="#262D27"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-pachar)"/>
+  <!-- Farallones escalada -->
+  <g stroke="#E5B85C" stroke-width="1.5" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 520 C140 480 180 460 200 400 C220 340 260 300 300 220"/>
+    <path d="M180 520 C200 480 240 460 270 400 C300 340 340 300 380 220"/>
+    <path d="M240 520 C260 480 300 460 340 400 C380 340 420 300 460 220"/>
+    <path d="M300 520 C320 480 360 460 400 400 C440 340 480 300 520 220"/>
+    <path d="M360 520 C380 480 420 460 460 400 C500 340 540 300 580 220"/>
+    <path d="M420 520 C440 480 480 460 520 400 C560 340 600 300 640 220"/>
+    <path d="M480 520 C500 480 540 460 580 400 C620 340 660 300 700 220"/>
+  </g>
+  <!-- Detalles de roca -->
+  <g stroke="#E5B85C" stroke-width="0.8" opacity="0.2" fill="none" stroke-linecap="round">
+    <path d="M150 480 L170 440"/>
+    <path d="M210 480 L230 440"/>
+    <path d="M270 480 L290 440"/>
+    <path d="M330 480 L350 440"/>
+    <path d="M390 480 L410 440"/>
+    <path d="M450 480 L470 440"/>
+    <path d="M510 480 L530 440"/>
+    <path d="M570 480 L590 440"/>
+  </g>
+</svg>

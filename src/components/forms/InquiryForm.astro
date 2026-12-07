@@ -1,0 +1,420 @@
+---
+import WhatsAppIcon from '../icons/WhatsAppIcon.astro';
+import { communityEvents } from '../../data/events';
+import { experiences, getExperienceContent } from '../../data/experiences';
+import { gymRates } from '../../data/gym';
+import { pickLocalized } from '../../data/types';
+import type { Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+
+const serviceOptions = [
+  { value: 'accommodation', icon: 'bed' },
+  { value: 'camping', icon: 'tent' },
+  { value: 'climbing', icon: 'wall' },
+  { value: 'adventure', icon: 'mountain' },
+] as const;
+
+const serviceIcons: Record<string, string> = {
+  bed: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20"/><path d="M6 8v9"/>',
+  tent: '<path d="M3 21L12 3l9 18"/><path d="M7 21l5-9 5 9"/><path d="M3 21h18"/>',
+  wall: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  mountain: '<path d="M3 20L10 6l4 8 2-3 5 9z"/><path d="M3 20h18"/>',
+};
+
+const adventureExperiences = experiences.filter(
+  (experience) =>
+    experience.publicationStatus === 'published' &&
+    (experience.category === 'escalada' || experience.category === 'trekking'),
+);
+
+const activityOptions = [
+  ...adventureExperiences.map((experience) => ({
+    value: experience.id,
+    label: getExperienceContent(experience, lang).name,
+  })),
+  ...communityEvents.map((event) => ({
+    value: event.slug,
+    label: pickLocalized(event.title, lang),
+  })),
+];
+
+const planOptions = gymRates.map((rate) => ({
+  value: rate.id,
+  label: pickLocalized(rate.name, lang),
+}));
+---
+
+<form
+  id="inquiry-form"
+  class="rounded-radius-2xl border border-border bg-surface p-5 md:p-8"
+  novalidate
+  data-inquiry-form
+  data-whatsapp-number="51954577301"
+  data-whatsapp-intro={tr.form.whatsappIntro}
+  data-msg-required={tr.form.requiredField}
+  data-msg-email={tr.form.invalidEmail}
+  data-msg-phone={tr.form.invalidPhone}
+  data-msg-date={tr.form.invalidDate}
+  data-msg-departure={tr.form.departureAfterArrival}
+  data-msg-guests={tr.form.guestsMin}
+  data-msg-participants={tr.form.participantsMin}
+  data-msg-privacy={tr.form.privacyRequired}
+  data-msg-service={tr.form.serviceRequired}
+  data-msg-activity={tr.form.activityRequired}
+  data-msg-option={tr.form.invalidOption}
+  data-msg-too-long={tr.form.tooLong}
+  data-msg-network={tr.form.networkError}
+  data-msg-rate-limited={tr.form.rateLimited}
+  data-msg-server={tr.form.serverError}
+  data-msg-validation={tr.form.errorText}
+  data-msg-submitting={tr.form.submitting}
+  data-msg-error-title={tr.form.errorTitle}
+  data-msg-yes={tr.form.yes}
+  data-msg-no={tr.form.no}
+  data-reference-label={tr.form.reference}
+>
+  <div class="mb-6 flex flex-col gap-1">
+    <h2 class="font-heading text-h2-responsive text-text">{tr.form.title}</h2>
+    <p class="text-sm text-text-muted">{tr.form.subtitle}</p>
+  </div>
+
+  <div
+    class="mb-6 rounded-radius-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200"
+    role="alert"
+    data-form-alert
+    hidden
+  >
+    <p class="font-semibold" data-form-alert-title>{tr.form.errorTitle}</p>
+    <p class="mt-1" data-form-alert-text>{tr.form.errorText}</p>
+  </div>
+
+  <ol class="mb-8 grid grid-cols-4 gap-2" aria-label={tr.form.progressLabel} data-form-progress>
+    {serviceOptions.map((_, index) => (
+      <li class="flex flex-col items-center gap-2 text-center" data-progress-step={index + 1}>
+        <span class="form-progress-dot flex h-8 w-8 items-center justify-center rounded-full border border-border text-xs font-semibold text-text-muted">
+          {index + 1}
+        </span>
+        <span class="text-[0.66rem] font-medium leading-tight text-text-dim sm:text-xs">
+          {[tr.form.steps.service, tr.form.steps.details, tr.form.steps.contact, tr.form.steps.review][index]}
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  <div data-form-body>
+    <!-- Paso 1: servicio -->
+    <section data-form-step="1" aria-labelledby="step-service-title">
+      <h3 id="step-service-title" class="mb-4 font-heading text-xl text-text" tabindex="-1" data-step-title>
+        {tr.form.serviceTitle}
+      </h3>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="step-service-title">
+        {serviceOptions.map((option) => {
+          const copy = tr.form.services[option.value];
+          return (
+            <label class="relative cursor-pointer">
+              <input
+                type="radio"
+                name="service"
+                value={option.value}
+                class="peer sr-only"
+                required
+                data-service-radio
+                data-label={tr.form.steps.service}
+                data-title={copy.title}
+              />
+              <span class="flex h-full gap-3 rounded-radius-xl border border-border bg-bg p-4 transition-all peer-checked:border-accent peer-checked:bg-accent/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                <span class="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-accent/10">
+                  <svg class="h-5 w-5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" set:html={serviceIcons[option.icon]} />
+                </span>
+                <span>
+                  <span class="block font-heading text-base text-text">{copy.title}</span>
+                  <span class="mt-1 block text-xs leading-relaxed text-text-muted">{copy.text}</span>
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <p class="form-error mt-2" data-error-for="service" hidden></p>
+    </section>
+
+    <!-- Paso 2: detalles -->
+    <section data-form-step="2" aria-labelledby="step-details-title" hidden>
+      <h3 id="step-details-title" class="mb-4 font-heading text-xl text-text" tabindex="-1" data-step-title>
+        {tr.form.detailsTitle}
+      </h3>
+
+      <p class="text-sm text-text-muted" data-details-placeholder hidden>{tr.form.serviceRequired}</p>
+
+      <div data-details-group="accommodation" hidden>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <fieldset class="form-field sm:col-span-2" data-summary-section="details">
+            <legend class="form-label">{tr.form.accommodation.type}</legend>
+            <div class="mt-2 flex flex-wrap gap-4">
+              <label class="inline-flex items-center gap-2 text-sm text-text">
+                <input type="radio" name="accommodationType" value="private" disabled data-required data-label={tr.form.accommodation.type} />
+                {tr.form.accommodation.private}
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-text">
+                <input type="radio" name="accommodationType" value="shared" disabled data-required data-label={tr.form.accommodation.type} />
+                {tr.form.accommodation.shared}
+              </label>
+            </div>
+            <p class="form-error mt-2" data-error-for="accommodationType" hidden></p>
+          </fieldset>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="accommodation-arrival">{tr.form.accommodation.arrival}</label>
+            <input class="form-input" id="accommodation-arrival" name="accommodationArrival" type="date" disabled data-required data-label={tr.form.accommodation.arrival} />
+            <p class="form-error mt-1" data-error-for="accommodationArrival" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="accommodation-departure">{tr.form.accommodation.departure}</label>
+            <input class="form-input" id="accommodation-departure" name="accommodationDeparture" type="date" disabled data-required data-label={tr.form.accommodation.departure} />
+            <p class="form-error mt-1" data-error-for="accommodationDeparture" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="accommodation-guests">{tr.form.accommodation.guests}</label>
+            <input class="form-input" id="accommodation-guests" name="accommodationGuests" type="number" min="1" max="20" step="1" value="1" disabled data-required data-label={tr.form.accommodation.guests} />
+            <p class="form-error mt-1" data-error-for="accommodationGuests" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div data-details-group="camping" hidden>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="camping-arrival">{tr.form.camping.arrival}</label>
+            <input class="form-input" id="camping-arrival" name="campingArrival" type="date" disabled data-required data-label={tr.form.camping.arrival} />
+            <p class="form-error mt-1" data-error-for="campingArrival" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="camping-departure">{tr.form.camping.departure}</label>
+            <input class="form-input" id="camping-departure" name="campingDeparture" type="date" disabled data-required data-label={tr.form.camping.departure} />
+            <p class="form-error mt-1" data-error-for="campingDeparture" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="camping-guests">{tr.form.camping.guests}</label>
+            <input class="form-input" id="camping-guests" name="campingGuests" type="number" min="1" max="20" step="1" value="1" disabled data-required data-label={tr.form.camping.guests} />
+            <p class="form-error mt-1" data-error-for="campingGuests" hidden></p>
+          </div>
+
+          <div class="form-field flex items-end" data-summary-section="details">
+            <label class="inline-flex items-center gap-2 pb-3 text-sm text-text">
+              <input type="checkbox" name="ownEquipment" disabled data-label={tr.form.camping.ownEquipment} />
+              {tr.form.camping.ownEquipment}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div data-details-group="climbing" hidden>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="climbing-date">{tr.form.climbing.visitDate}</label>
+            <input class="form-input" id="climbing-date" name="visitDate" type="date" disabled data-required data-label={tr.form.climbing.visitDate} />
+            <p class="form-error mt-1" data-error-for="visitDate" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="climbing-visitors">{tr.form.climbing.visitors}</label>
+            <input class="form-input" id="climbing-visitors" name="visitors" type="number" min="1" max="50" step="1" value="1" disabled data-required data-label={tr.form.climbing.visitors} />
+            <p class="form-error mt-1" data-error-for="visitors" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="climbing-plan">{tr.form.climbing.plan}</label>
+            <select class="form-input" id="climbing-plan" name="plan" disabled data-label={tr.form.climbing.plan}>
+              <option value="">{tr.form.climbing.planPlaceholder}</option>
+              {planOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+            </select>
+            <p class="form-error mt-1" data-error-for="plan" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="climbing-experience">{tr.form.climbing.experience}</label>
+            <select class="form-input" id="climbing-experience" name="experience" disabled data-label={tr.form.climbing.experience}>
+              <option value="">—</option>
+              <option value="beginner">{tr.form.experienceLevels.beginner}</option>
+              <option value="intermediate">{tr.form.experienceLevels.intermediate}</option>
+              <option value="advanced">{tr.form.experienceLevels.advanced}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div data-details-group="adventure" hidden>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="form-field sm:col-span-2" data-summary-section="details">
+            <label class="form-label" for="adventure-activity">{tr.form.adventure.activity}</label>
+            <select class="form-input" id="adventure-activity" name="activity" disabled data-required data-label={tr.form.adventure.activity}>
+              <option value="">{tr.form.adventure.activityPlaceholder}</option>
+              {activityOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+            </select>
+            <p class="form-error mt-1" data-error-for="activity" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="adventure-date">{tr.form.adventure.preferredDate}</label>
+            <input class="form-input" id="adventure-date" name="preferredDate" type="date" disabled data-required data-label={tr.form.adventure.preferredDate} />
+            <p class="form-error mt-1" data-error-for="preferredDate" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="adventure-participants">{tr.form.adventure.participants}</label>
+            <input class="form-input" id="adventure-participants" name="participants" type="number" min="1" max="50" step="1" value="1" disabled data-required data-label={tr.form.adventure.participants} />
+            <p class="form-error mt-1" data-error-for="participants" hidden></p>
+          </div>
+
+          <div class="form-field" data-summary-section="details">
+            <label class="form-label" for="adventure-experience">{tr.form.adventure.experience}</label>
+            <select class="form-input" id="adventure-experience" name="adventureExperience" disabled data-label={tr.form.adventure.experience}>
+              <option value="">—</option>
+              <option value="beginner">{tr.form.experienceLevels.beginner}</option>
+              <option value="intermediate">{tr.form.experienceLevels.intermediate}</option>
+              <option value="advanced">{tr.form.experienceLevels.advanced}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paso 3: contacto -->
+    <section data-form-step="3" aria-labelledby="step-contact-title" hidden>
+      <h3 id="step-contact-title" class="mb-4 font-heading text-xl text-text" tabindex="-1" data-step-title>
+        {tr.form.contactTitle}
+      </h3>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="form-field sm:col-span-2" data-summary-section="contact">
+          <label class="form-label" for="full-name">{tr.form.fullName} *</label>
+          <input class="form-input" id="full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required data-required data-label={tr.form.fullName} />
+          <p class="form-error mt-1" data-error-for="fullName" hidden></p>
+        </div>
+
+        <div class="form-field" data-summary-section="contact">
+          <label class="form-label" for="email">{tr.form.email} *</label>
+          <input class="form-input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required data-required data-label={tr.form.email} />
+          <p class="form-error mt-1" data-error-for="email" hidden></p>
+        </div>
+
+        <div class="form-field" data-summary-section="contact">
+          <label class="form-label" for="phone">{tr.form.phone} *</label>
+          <input class="form-input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required data-required data-label={tr.form.phone} />
+          <p class="form-error mt-1" data-error-for="phone" hidden></p>
+        </div>
+
+        <div class="form-field" data-summary-section="contact">
+          <label class="form-label" for="country">{tr.form.country} <span class="text-text-dim">({tr.form.optional})</span></label>
+          <input class="form-input" id="country" name="country" type="text" autocomplete="country-name" maxlength="80" data-label={tr.form.country} />
+        </div>
+
+        <div class="form-field sm:col-span-2" data-summary-section="contact">
+          <label class="form-label" for="comments">{tr.form.comments} <span class="text-text-dim">({tr.form.optional})</span></label>
+          <textarea class="form-input" id="comments" name="comments" rows="4" maxlength="2000" data-label={tr.form.comments}></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paso 4: resumen -->
+    <section data-form-step="4" aria-labelledby="step-review-title" hidden>
+      <h3 id="step-review-title" class="mb-4 font-heading text-xl text-text" tabindex="-1" data-step-title>
+        {tr.form.reviewTitle}
+      </h3>
+
+      <div class="space-y-5" data-review-summary>
+        <section>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-text-dim">{tr.form.summary.service}</h4>
+          <dl class="space-y-2 rounded-radius-lg bg-bg p-4 text-sm" data-summary-list="service"></dl>
+        </section>
+        <section>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-text-dim">{tr.form.summary.details}</h4>
+          <dl class="space-y-2 rounded-radius-lg bg-bg p-4 text-sm" data-summary-list="details"></dl>
+        </section>
+        <section>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-text-dim">{tr.form.summary.contact}</h4>
+          <dl class="space-y-2 rounded-radius-lg bg-bg p-4 text-sm" data-summary-list="contact"></dl>
+        </section>
+      </div>
+
+      <div class="form-field mt-6">
+        <label class="flex items-start gap-3 text-sm leading-relaxed text-text-muted">
+          <input type="checkbox" name="privacy" class="mt-1" required data-required data-label={tr.form.privacyLabel} />
+          <span>
+            {tr.form.privacyLabel.replace(tr.form.privacyLink, '')}
+            <a
+              href={`/${lang}/legal/privacidad`}
+              class="font-medium text-accent underline underline-offset-2 hover:text-accent-light"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{tr.form.privacyLink}</a>
+          </span>
+        </label>
+        <p class="form-error mt-2" data-error-for="privacy" hidden></p>
+      </div>
+
+      <div class="mt-6 rounded-radius-lg border border-border bg-bg p-4 text-sm leading-relaxed text-text-muted">
+        {tr.form.successText}
+      </div>
+    </section>
+  </div>
+
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-3" data-form-actions>
+    <button type="button" class="btn-ghost px-5 py-2.5" data-form-back hidden>
+      {tr.form.back}
+    </button>
+    <div class="ml-auto flex items-center gap-3">
+      <button type="button" class="btn-hero-primary" data-form-next>
+        {tr.form.next}
+      </button>
+      <button type="submit" class="btn-hero-primary" data-form-submit hidden>
+        {tr.form.submit}
+      </button>
+    </div>
+  </div>
+
+  <div data-form-success tabindex="-1" role="status" aria-live="polite" hidden>
+    <div class="flex flex-col items-center py-8 text-center">
+      <span class="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent/15">
+        <svg class="h-8 w-8 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <h3 class="font-heading text-h2-responsive text-text">{tr.form.successTitle}</h3>
+      <p class="mt-3 max-w-lg text-p-responsive text-text-muted">{tr.form.successText}</p>
+      <p class="mt-6 text-sm text-text-dim">
+        {tr.form.reference}
+        <strong class="ml-2 font-heading text-2xl tracking-wide text-accent" data-success-reference>—</strong>
+      </p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a class="btn-hero-primary" data-success-whatsapp target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon class="h-5 w-5" />
+          {tr.form.whatsappCta}
+        </a>
+        <button type="button" class="btn-secondary" data-new-request>
+          {tr.form.newRequest}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Honeypot: nunca visible ni anunciado. -->
+  <div class="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+    <label for="website">Website</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+</form>
+
+<script>
+  import '../../scripts/inquiry-form.client';
+</script>

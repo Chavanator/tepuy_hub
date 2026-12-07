@@ -1,0 +1,237 @@
+---
+import WhatsAppIcon from './icons/WhatsAppIcon.astro';
+import { communityEvents, eventsCalendarYear, type CommunityEvent } from '../data/events';
+import { pickLocalized } from '../data/types';
+import type { Locale } from '../i18n/types';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+
+const monthFormatter = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const weekdayFormatter = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+const weekdayLabels = Array.from({ length: 7 }, (_, index) =>
+  weekdayFormatter.format(new Date(Date.UTC(2024, 0, 1 + index))),
+);
+
+const toIso = (date: Date) => date.toISOString().slice(0, 10);
+const monthKey = (monthIndex: number) =>
+  `${eventsCalendarYear}-${String(monthIndex + 1).padStart(2, '0')}`;
+
+const eventsByDate = new Map<string, CommunityEvent[]>();
+for (const event of communityEvents) {
+  if (!event.startDate) continue;
+
+  const start = new Date(`${event.startDate}T00:00:00Z`);
+  const end = new Date(`${event.endDate ?? event.startDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) continue;
+
+  for (let cursor = start; cursor <= end; cursor = new Date(cursor.getTime() + 86_400_000)) {
+    const key = toIso(cursor);
+    const list = eventsByDate.get(key) ?? [];
+    list.push(event);
+    eventsByDate.set(key, list);
+  }
+}
+
+const todayIso = toIso(new Date());
+
+const months = Array.from({ length: 12 }, (_, monthIndex) => {
+  const first = new Date(Date.UTC(eventsCalendarYear, monthIndex, 1));
+  const daysInMonth = new Date(Date.UTC(eventsCalendarYear, monthIndex + 1, 0)).getUTCDate();
+  const leadingEmptyCells = (first.getUTCDay() + 6) % 7;
+
+  const cells: Array<{
+    day: number | null;
+    iso?: string;
+    isToday: boolean;
+    events: CommunityEvent[];
+  }> = [];
+
+  for (let index = 0; index < leadingEmptyCells; index += 1) {
+    cells.push({ day: null, isToday: false, events: [] });
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const iso = `${monthKey(monthIndex)}-${String(day).padStart(2, '0')}`;
+    cells.push({
+      day,
+      iso,
+      isToday: iso === todayIso,
+      events: eventsByDate.get(iso) ?? [],
+    });
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push({ day: null, isToday: false, events: [] });
+  }
+
+  const currentMonthKey = monthKey(monthIndex);
+  const monthEvents = communityEvents.filter((event) => {
+    if (!event.startDate) return false;
+    const start = event.startDate.slice(0, 7);
+    const end = (event.endDate ?? event.startDate).slice(0, 7);
+    return currentMonthKey >= start && currentMonthKey <= end;
+  });
+
+  return {
+    monthIndex,
+    label: monthFormatter.format(first),
+    cells,
+    monthEvents,
+  };
+});
+
+const firstMonthWithEvents = months.find((month) => month.monthEvents.length > 0)?.monthIndex ?? 0;
+const initialMonth = months[firstMonthWithEvents];
+const whatsappHref = `https://wa.me/51954577301?text=${encodeURIComponent(tr.events.calendar.whatsappMessage)}`;
+const availabilityHref = `/${lang}/contacto?service=adventure`;
+---
+
+<section class="border-y border-border bg-surface py-16 md:py-20" aria-labelledby="calendar-title">
+  <div class="container-shared">
+    <header class="mx-auto mb-10 max-w-2xl text-center">
+      <p class="mb-3 text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-warm)]">
+        {tr.events.calendar.eyebrow}
+      </p>
+      <h2 id="calendar-title" class="font-heading text-h2-responsive text-text">{tr.events.calendar.title}</h2>
+      <p class="mt-3 text-p-responsive leading-relaxed text-text-muted">{tr.events.calendar.subtitle}</p>
+    </header>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-start">
+      <div class="overflow-hidden rounded-radius-2xl border border-border bg-bg" data-events-calendar>
+        <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-5">
+          <button
+            type="button"
+            class="btn-ghost h-10 w-10 shrink-0 rounded-full p-0"
+            aria-label={tr.events.calendar.prev}
+            data-calendar-prev
+          >
+            <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+
+          <p class="calendar-month-label font-heading text-lg text-text" data-calendar-label aria-live="polite">
+            {initialMonth.label}
+          </p>
+
+          <button
+            type="button"
+            class="btn-ghost h-10 w-10 shrink-0 rounded-full p-0"
+            aria-label={tr.events.calendar.next}
+            data-calendar-next
+          >
+            <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-3 sm:p-5">
+          {months.map((month) => (
+            <div
+              data-calendar-month={month.monthIndex}
+              data-month-label={month.label}
+              hidden={month.monthIndex !== initialMonth.monthIndex}
+            >
+              <table class="w-full table-fixed border-collapse" aria-label={month.label}>
+                <thead>
+                  <tr>
+                    {weekdayLabels.map((label) => (
+                      <th scope="col" class="calendar-weekday px-1 pb-2 text-center text-[0.68rem] font-semibold uppercase tracking-wide text-text-dim">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: month.cells.length / 7 }, (_, weekIndex) => (
+                    <tr>
+                      {month.cells.slice(weekIndex * 7, weekIndex * 7 + 7).map((cell) => (
+                        <td
+                          class:list={[
+                            'calendar-cell align-top',
+                            { 'calendar-cell--today': cell.isToday, 'calendar-cell--event': cell.events.length > 0 },
+                          ]}
+                        >
+                          {cell.day && (
+                            <>
+                              <span class="calendar-day-number">{cell.day}</span>
+                              {cell.events.map((event) => (
+                                <a
+                                  href={`/${lang}/contacto?service=adventure&activity=${event.slug}`}
+                                  class="calendar-event"
+                                  title={pickLocalized(event.title, lang)}
+                                >
+                                  {pickLocalized(event.title, lang)}
+                                </a>
+                              ))}
+                            </>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {month.monthEvents.length === 0 && (
+                <p class="mt-3 rounded-radius-lg bg-surface px-3 py-2 text-center text-xs leading-relaxed text-text-dim">
+                  {tr.events.calendar.emptyMonth}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border px-4 py-3 text-[0.7rem] text-text-dim sm:px-5">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+            {tr.events.calendar.confirmedLegend}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full border border-text-dim" aria-hidden="true"></span>
+            {tr.events.calendar.pendingLegend}
+          </span>
+        </div>
+      </div>
+
+      <aside class="rounded-radius-2xl border border-border bg-bg p-6" aria-labelledby="calendar-pending-title">
+        <h3 id="calendar-pending-title" class="font-heading text-xl text-text">{tr.events.calendar.pendingTitle}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-text-muted">{tr.events.calendar.pendingText}</p>
+
+        <ul class="mt-5 space-y-2.5">
+          {communityEvents.map((event) => (
+            <li class="rounded-radius-lg border border-border/70 bg-surface px-3.5 py-3">
+              <p class="text-sm font-semibold leading-snug text-text">{pickLocalized(event.title, lang)}</p>
+              <p class="mt-1 text-xs text-text-dim">{pickLocalized(event.dateLabel, lang)}</p>
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-whatsapp mt-5 w-full"
+        >
+          <WhatsAppIcon class="h-5 w-5" />
+          <span>{tr.events.calendar.whatsappCta}</span>
+        </a>
+
+        <a href={availabilityHref} class="btn-secondary mt-3 w-full">
+          {tr.events.calendar.availabilityCta}
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/events-calendar.client';
+</script>

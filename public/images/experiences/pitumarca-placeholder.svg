@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg-pitumarca" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171B18"/>
+      <stop offset="100%" stop-color="#262D27"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-pitumarca)"/>
+  <!-- Formaciones caliza altas -->
+  <g stroke="#E5B85C" stroke-width="1.5" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 500 C120 440 160 380 200 300 C240 220 280 160 320 100"/>
+    <path d="M180 500 C200 440 240 380 280 300 C320 220 360 160 400 100"/>
+    <path d="M260 500 C280 440 320 380 360 300 C400 220 440 160 480 100"/>
+    <path d="M340 500 C360 440 400 380 440 300 C480 220 520 160 560 100"/>
+    <path d="M420 500 C440 440 480 380 520 300 C560 220 600 160 640 100"/>
+    <path d="M500 500 C520 440 560 380 600 300 C640 220 680 160 720 100"/>
+  </g>
+  <!-- Grietas caliza -->
+  <g stroke="#E5B85C" stroke-width="0.8" opacity="0.2" fill="none" stroke-linecap="round">
+    <path d="M130 460 L150 400"/>
+    <path d="M210 460 L230 400"/>
+    <path d="M290 460 L310 400"/>
+    <path d="M370 460 L390 400"/>
+    <path d="M450 460 L470 400"/>
+    <path d="M530 460 L550 400"/>
+  </g>
+</svg>

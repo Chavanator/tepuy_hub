@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg-eventos" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171B18"/>
+      <stop offset="100%" stop-color="#262D27"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-eventos)"/>
+  <!-- Grupo de personas / comunidad -->
+  <g stroke="#E5B85C" stroke-width="1.5" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Siluetas de personas en círculo -->
+    <g opacity="0.5">
+      <circle cx="400" cy="300" r="120" stroke-dasharray="8,8"/>
+      <!-- Personas alrededor del círculo -->
+      <g transform="translate(400, 300)">
+        <g transform="rotate(0) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(45) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(90) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(135) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(180) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(225) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(270) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+        <g transform="rotate(315) translate(0, -120)">
+          <circle cx="0" cy="0" r="16"/>
+          <path d="M0 20 L0 40"/>
+          <path d="M-15 25 L15 25"/>
+          <path d="M-10 45 L-10 65 M10 45 L10 65"/>
+        </g>
+      </g>
+      <!-- Conexiones entre personas -->
+      <g stroke-width="0.8" opacity="0.15" stroke-dasharray="4,4">
+        <path d="M400 180 L400 420"/>
+        <path d="M280 300 L520 300"/>
+        <path d="M250 220 L550 380"/>
+        <path d="M550 220 L250 380"/>
+      </g>
+    </g>
+    <!-- Puntos de conexión central -->
+    <circle cx="400" cy="300" r="8" fill="#E5B85C" opacity="0.4"/>
+  </g>
+</svg>

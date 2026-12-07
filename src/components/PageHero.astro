@@ -1,0 +1,47 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  image?: string;
+  imageAlt?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const { eyebrow, title, subtitle, image, imageAlt = '', ctaLabel, ctaHref } = Astro.props;
+---
+
+<section class="relative flex min-h-[56vh] items-end overflow-hidden pt-28 pb-14 md:min-h-[60vh] md:pb-20">
+  {image ? (
+    <>
+      <img src={image} alt={imageAlt} class="absolute inset-0 h-full w-full object-cover" loading="eager" fetchpriority="high" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[rgba(9,20,36,0.88)] via-[rgba(9,20,36,0.62)] to-[rgba(9,20,36,0.18)]" aria-hidden="true" />
+      <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[rgba(9,20,36,0.55)] to-transparent" aria-hidden="true" />
+    </>
+  ) : (
+    <div class="absolute inset-0 bg-[#141A16]" aria-hidden="true">
+      <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 20%, var(--color-accent) 0, transparent 42%), radial-gradient(circle at 80% 70%, var(--color-accent) 0, transparent 38%);"></div>
+    </div>
+  )}
+
+  <div class="container-shared relative z-10">
+    <p class="mb-3 text-[0.75rem] font-body font-medium uppercase tracking-[0.18em] text-[var(--color-accent-warm)]">
+      {eyebrow}
+    </p>
+    <h1 class="max-w-4xl font-heading text-h1-responsive leading-[1.05] text-white">
+      {title}
+    </h1>
+    <p class="mt-5 max-w-2xl text-p-responsive leading-relaxed text-white/85">
+      {subtitle}
+    </p>
+    {ctaLabel && ctaHref && (
+      <a href={ctaHref} class="btn-hero-primary mt-8">
+        {ctaLabel}
+        <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+    )}
+  </div>
+</section>

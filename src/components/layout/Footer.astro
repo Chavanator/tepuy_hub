@@ -1,0 +1,149 @@
+---
+import WhatsAppIcon from '../icons/WhatsAppIcon.astro';
+import type { Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+const currentYear = new Date().getFullYear();
+
+const explorarLinks = [
+  { label: tr.footer.services, href: `/${lang}/servicios` },
+  { label: tr.footer.hostel, href: `/${lang}/hostal` },
+  { label: tr.footer.gym, href: `/${lang}/gimnasio` },
+  { label: tr.footer.events, href: `/${lang}/eventos` },
+  { label: tr.footer.topos, href: `/${lang}/topos` },
+  { label: tr.nav.contact, href: `/${lang}/contacto` },
+  { label: tr.footer.community, href: `/${lang}/#comunidad` },
+];
+
+const contactLinks = [
+  { label: tr.footer.whatsapp, href: 'https://wa.me/51954577301', icon: 'whatsapp' },
+  { label: tr.footer.instagram, href: 'https://instagram.com/tepuy_escaladacusco', icon: 'instagram' },
+  { label: tr.footer.maps, href: 'https://maps.app.goo.gl/TXJ13j46s3g2qdm47', icon: 'maps' },
+  { label: tr.footer.facebook, href: 'https://www.facebook.com/share/1Dz4H2ioJr/', icon: 'facebook' },
+] as const;
+
+const contactIcons: Record<'instagram' | 'maps' | 'facebook', string> = {
+  instagram:
+    '<svg class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  maps:
+    '<svg class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  facebook:
+    '<svg class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-3V7a1 1 0 0 1 1-1h3z"/></svg>',
+};
+
+const legalLinks = [
+  { label: tr.footer.privacy, href: `/${lang}/legal/privacidad` },
+  { label: tr.footer.terms, href: `/${lang}/legal/terminos` },
+  { label: tr.footer.cookies, href: `/${lang}/legal/terminos#cookies` },
+  { label: tr.footer.cancellations, href: `/${lang}/legal/terminos#cancelaciones` },
+  { label: tr.footer.conduct, href: `/${lang}/legal/terminos#normas-de-conducta` },
+  { label: tr.footer.claims, href: `/${lang}/legal/terminos#libro-de-reclamaciones` },
+];
+---
+
+<footer id="contacto" class="relative bg-footer-bg border-t border-border" role="contentinfo">
+  <div class="absolute inset-0 -z-10 opacity-5" aria-hidden="true">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="none" class="w-full h-full">
+      <defs>
+        <pattern id="topo" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M40 0 C40 20 60 20 60 40 C80 40 80 60 60 60 C60 80 40 80 40 60 C20 60 20 40 40 40 C0 40 0 20 20 20 C0 20 0 0 20 0 C20 0 40 0 40 0" fill="none" stroke="var(--color-accent)" stroke-width="0.5" opacity="0.3"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#topo)"/>
+    </svg>
+  </div>
+
+  <div class="container-shared py-16 pb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-10 lg:gap-12 lg:grid-cols-[1.45fr_1fr_1fr_1fr] items-start my-12 md:my-16">
+      <!-- Column 1: Marca -->
+      <div class="lg:col-span-1 pl-6 lg:pl-8">
+        <a href={`/${lang}/`} class="flex items-center gap-3 mb-5" aria-label={`Tepuy Hub - ${tr.nav.home}`}>
+          <img
+            src="/brand/logo-b.png"
+            alt="Tepuy Hub"
+            class="h-11 w-auto logo-theme"
+            width="44"
+            height="44"
+          />
+          <span class="font-heading text-xl font-bold text-text tracking-tight">Tepuy Hub</span>
+        </a>
+        <p class="max-w-[34ch] text-sm leading-[1.65] text-text-muted">
+          {tr.footer.brand}
+        </p>
+      </div>
+
+      <!-- Column 2: Explorar -->
+      <div>
+        <h3 class="font-heading text-lg font-semibold text-text mb-5">{tr.footer.explore}</h3>
+        <nav aria-label={tr.footer.explore}>
+          <ul class="space-y-3 text-sm">
+            {explorarLinks.map((link) => (
+              <li>
+                <a href={link.href} class="text-text-muted hover:text-[var(--color-accent-warm)] transition-colors duration-300">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Column 3: Contacto -->
+      <div>
+        <h3 class="font-heading text-lg font-semibold text-text mb-5">{tr.footer.contact}</h3>
+        <nav aria-label={tr.footer.contact}>
+          <ul class="space-y-4">
+            {contactLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-3 text-sm text-text-muted hover:text-[var(--color-accent-warm)] transition-colors duration-300"
+                  aria-label={item.label}
+                >
+                  {item.icon === 'whatsapp' ? (
+                    <WhatsAppIcon class="h-[18px] w-[18px] flex-shrink-0 text-[#25D366]" />
+                  ) : (
+                    <span class="flex-shrink-0" set:html={contactIcons[item.icon]} />
+                  )}
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Column 4: Legal -->
+      <div>
+        <h3 class="font-heading text-lg font-semibold text-text mb-5">{tr.footer.legal}</h3>
+        <nav aria-label={tr.footer.legal}>
+          <ul class="space-y-3 text-sm">
+            {legalLinks.map((link) => (
+              <li>
+                <a href={link.href} class="text-text-muted hover:text-[var(--color-accent-warm)] transition-colors duration-300">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <div class="mt-14 pt-4 border-t border-border/30">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-10 lg:gap-12 lg:grid-cols-[1.45fr_1fr_1fr_1fr] items-center text-xs text-text-dim">
+        <p class="md:text-left text-center md:ml-6 lg:ml-8">© {currentYear} Tepuy Hub. {tr.footer.rights}</p>
+        <div class="md:col-span-2" />
+        <p class="md:text-right text-center md:mr-6 lg:mr-8">{tr.footer.location}</p>
+      </div>
+    </div>
+  </div>
+</footer>

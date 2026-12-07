@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg-hostal" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171B18"/>
+      <stop offset="100%" stop-color="#262D27"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-hostal)"/>
+  <!-- Arquitectura andina - hostal -->
+  <g stroke="#E5B85C" stroke-width="1.5" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Edificio principal -->
+    <path d="M200 400 L200 200 L600 200 L600 400 Z"/>
+    <path d="M200 200 L400 100 L600 200"/>
+    <!-- Ventanas -->
+    <path d="M240 260 L280 260 L280 300 L240 300 Z"/>
+    <path d="M320 260 L360 260 L360 300 L320 300 Z"/>
+    <path d="M400 260 L440 260 L440 300 L400 300 Z"/>
+    <path d="M480 260 L520 260 L520 300 L480 300 Z"/>
+    <path d="M560 260 L560 300"/>
+    <!-- Puerta principal -->
+    <path d="M380 400 L420 400 L420 300 L380 300 Z"/>
+    <!-- Edificio lateral -->
+    <path d="M120 360 L120 240 L200 240 L200 360 Z"/>
+    <path d="M120 240 L160 200 L200 240"/>
+  </g>
+  <!-- Detalles arquitectura -->
+  <g stroke="#E5B85C" stroke-width="0.8" opacity="0.2" fill="none" stroke-linecap="round">
+    <path d="M200 400 L200 200"/>
+    <path d="M600 400 L600 200"/>
+    <path d="M120 360 L120 240"/>
+    <path d="M200 360 L200 240"/>
+  </g>
+</svg>

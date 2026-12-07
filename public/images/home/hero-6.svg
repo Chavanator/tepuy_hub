@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1920" y2="1080">
+      <stop offset="0%" stop-color="#252A25"/>
+      <stop offset="100%" stop-color="#171B18"/>
+    </linearGradient>
+  </defs>
+  <line x1="0" y1="540" x2="1920" y2="540" stroke="#98662B" stroke-width="3"/>
+  <text x="960" y="480" font-family="Georgia, serif" font-size="72" font-weight="600" fill="#F4F0E7" text-anchor="middle">Hero 6 - Detalle</text>
+  <text x="960" y="580" font-family="Arial, sans-serif" font-size="28" fill="#B9B6AA" text-anchor="middle">Placeholder - reemplazar con imagen optimizada del cliente</text>
+</svg>

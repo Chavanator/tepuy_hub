@@ -1,0 +1,114 @@
+---
+import type { HeroAsset } from '../utils/heroManifest';
+import type { Locale } from '../i18n/types';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  heroAsset: HeroAsset;
+  lang: Locale;
+}
+
+const { heroAsset, lang } = Astro.props;
+const tr = useTranslations(lang);
+const focalPoint = heroAsset.focalPoint
+  ? `${Math.round(heroAsset.focalPoint.x * 100)}% ${Math.round(heroAsset.focalPoint.y * 100)}%`
+  : 'center center';
+const avifSrc = heroAsset.src.replace(/\.webp$/i, '.avif');
+const fallbackSrc = '/images/home/hero-1.webp';
+---
+
+<section
+  id="hero"
+  class="relative"
+  aria-labelledby="hero-title"
+  style={`--hero-focal-point: ${focalPoint};`}
+>
+  <div class="absolute inset-0 z-0 bg-surface">
+    <picture>
+      <source srcset={avifSrc} type="image/avif" />
+      <source srcset={heroAsset.src} type="image/webp" />
+      <img
+        src={heroAsset.src}
+        alt={heroAsset.alt}
+        class="absolute inset-0 w-full h-full object-cover"
+        style="object-position: var(--hero-focal-point);"
+        width={heroAsset.width}
+        height={heroAsset.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        onerror={`this.onerror=null;this.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());this.src='${fallbackSrc}';`}
+      />
+    </picture>
+  </div>
+
+  <div class="hero-overlay-new" aria-hidden="true"></div>
+
+  <div class="container-shared relative z-10 h-full flex items-center py-20">
+    <div class="hero-content text-left">
+      <p
+        id="hero-eyebrow"
+        class="mb-4 uppercase tracking-[0.16em] text-[0.75rem] font-body font-medium text-[var(--color-accent-warm)] animate-fade-in-up"
+      >
+        {tr.home.hero.eyebrow}
+      </p>
+
+      <h1
+        id="hero-title"
+        class="mb-6 font-heading leading-[1.08] text-white animate-fade-in-up animation-delay-100"
+        style="font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: 1.08;"
+      >
+        <span class="block">{tr.home.hero.title1}</span>
+        <span class="block text-[var(--color-accent-warm)] md:whitespace-nowrap">{tr.home.hero.title2}</span>
+      </h1>
+
+      <p
+        class="mb-10 max-w-[44ch] text-white/90 animate-fade-in-up animation-delay-200"
+        style="font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.6; font-family: 'DM Sans', Arial, sans-serif;"
+      >
+        {tr.home.hero.subtitle}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 animate-fade-in-up animation-delay-300">
+        <a
+          href={`/${lang}/servicios`}
+          class="btn-hero-primary"
+          data-analytics-event="hero_primary_cta_click"
+        >
+          <span>{tr.home.hero.ctaPrimary}</span>
+          <svg class="w-5 h-5 flex-shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+
+        <a
+          href={`/${lang}/hostal`}
+          class="btn-hero-secondary"
+          data-analytics-event="hero_secondary_cta_click"
+        >
+          <span>{tr.home.hero.ctaSecondary}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="scroll-indicator-new"
+    aria-label={tr.home.hero.scroll}
+    data-scroll-down
+  >
+    <svg class="w-6 h-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M19 12l-7 7-7-7" />
+    </svg>
+  </button>
+</section>
+
+<script is:inline>
+  document.addEventListener('click', (event) => {
+    const scrollBtn = event.target.closest('[data-scroll-down]');
+    if (!scrollBtn) return;
+    const section = document.getElementById('servicios');
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
+  });
+</script>

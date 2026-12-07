@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import PageHero from '../../components/PageHero.astro';
+import { hostelOptions, hostelAmenities } from '../../data/hostel';
+import { pickLocalized } from '../../data/types';
+import { locales, type Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = useTranslations(lang);
+
+const amenityIcons: Record<string, string> = {
+  wifi: '<path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+  kitchen: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+  gear: '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  wall: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  fire: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+};
+---
+
+<Base lang={lang} title={tr.meta.hostel.title} description={tr.meta.hostel.description} ogImage="/images/experiences/hostal/hostal-1.webp">
+  <Header lang={lang} />
+
+  <main id="main-content">
+    <PageHero
+      eyebrow={tr.hostel.eyebrow}
+      title={tr.hostel.title}
+      subtitle={tr.hostel.subtitle}
+      image="/images/experiences/hostal/hostal-1.webp"
+      imageAlt="Hostal Tepuy, Urubamba"
+      ctaLabel={tr.hostel.cta}
+      ctaHref="#opciones-estadia"
+    />
+
+    <section id="opciones-estadia" class="container-shared py-16 md:py-20" aria-labelledby="hostel-options-title">
+      <header class="mx-auto mb-10 max-w-2xl text-center">
+        <h2 id="hostel-options-title" class="font-heading text-h2-responsive text-text">{tr.hostel.optionsTitle}</h2>
+        <p class="mt-3 text-p-responsive text-text-muted">{tr.hostel.optionsSubtitle}</p>
+      </header>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {hostelOptions.map((option) => (
+          <article class="flex flex-col overflow-hidden rounded-radius-xl border border-border bg-surface">
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <img src={option.image} alt={pickLocalized(option.title, lang)} class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-heading text-xl text-text">{pickLocalized(option.title, lang)}</h3>
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-text-muted">{pickLocalized(option.text, lang)}</p>
+              <div class="mt-5 rounded-radius-lg bg-surface-elevated p-4">
+                <p class="font-heading text-lg text-accent">{pickLocalized(option.price, lang)}</p>
+                <p class="mt-1 text-xs uppercase tracking-wide text-text-dim">{pickLocalized(option.note, lang)}</p>
+              </div>
+              <a href={`/${lang}/contacto?${option.query}`} class="btn-reservar mt-5 w-full justify-center">
+                {pickLocalized(option.cta, lang)}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="mt-8 text-center text-sm text-text-dim">{tr.hostel.note}</p>
+    </section>
+
+    <section class="border-y border-border bg-surface py-14 md:py-16" aria-labelledby="amenities-title">
+      <div class="container-shared">
+        <h2 id="amenities-title" class="mb-8 text-center font-heading text-h2-responsive text-text">{tr.hostel.amenitiesTitle}</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-5">
+          {hostelAmenities.map((amenity) => (
+            <div class="flex flex-col items-center gap-3 rounded-radius-lg border border-border bg-bg p-5 text-center">
+              <span class="flex h-11 w-11 items-center justify-center rounded-full bg-accent/10">
+                <svg class="h-5 w-5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" set:html={amenityIcons[amenity.icon]} />
+              </span>
+              <span class="text-sm text-text-muted">{pickLocalized(amenity.label, lang)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="container-shared py-14 md:py-16" aria-labelledby="hostel-gallery-title">
+      <h2 id="hostel-gallery-title" class="mb-8 text-center font-heading text-h2-responsive text-text">Tepuy Hostal</h2>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {['hostal-1', 'hostal-2', 'hostal-3', 'hostal-4'].map((name, index) => (
+          <img
+            src={`/images/experiences/hostal/${name}.webp`}
+            alt={`Hostal Tepuy ${index + 1}`}
+            class="aspect-square w-full rounded-radius-lg object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+      <div class="mt-10 text-center">
+        <a href={`/${lang}/contacto?service=accommodation`} class="btn-hero-primary">
+          {tr.hostel.cta}
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang={lang} />
+</Base>

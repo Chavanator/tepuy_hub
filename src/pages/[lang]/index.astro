@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import Hero from '../../components/Hero.astro';
+import ExperienceCatalog from '../../components/ExperienceCatalog.astro';
+import Reviews from '../../components/Reviews.astro';
+import Community from '../../components/Community.astro';
+import { selectRandomHero } from '../../utils/heroManifest';
+import { locales, type Locale } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = useTranslations(lang);
+const heroAsset = selectRandomHero();
+
+const exploreCards = [
+  {
+    ...tr.home.explore.cards[0],
+    href: `/${lang}/hostal`,
+    image: '/images/experiences/hostal/hostal-1.webp',
+  },
+  {
+    ...tr.home.explore.cards[1],
+    href: `/${lang}/gimnasio`,
+    image: '/media/gimnasio/gym-wall.jpg',
+  },
+  {
+    ...tr.home.explore.cards[2],
+    href: `/${lang}/eventos`,
+    image: '/images/experiences/eventos.webp',
+  },
+];
+---
+
+<Base
+  lang={lang}
+  title={tr.meta.home.title}
+  description={tr.meta.home.description}
+  ogImage={heroAsset.src}
+>
+  <Header lang={lang} />
+
+  <main id="main-content">
+    <Hero heroAsset={heroAsset} lang={lang} />
+
+    <ExperienceCatalog lang={lang} />
+
+    <Reviews lang={lang} />
+
+    <section class="container-shared py-14 md:py-20" aria-labelledby="explore-title">
+      <header class="mb-8 text-center">
+        <h2 id="explore-title" class="font-heading text-h2-responsive text-text">{tr.home.explore.title}</h2>
+        <p class="mt-3 text-p-responsive text-text-muted">{tr.home.explore.subtitle}</p>
+      </header>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {exploreCards.map((card) => (
+          <a href={card.href} class="group overflow-hidden rounded-radius-xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl">
+            <div class="relative aspect-[16/10] overflow-hidden">
+              <img src={card.image} alt={card.title} class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-heading text-xl text-text">{card.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-text-muted">{card.text}</p>
+              <span class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                {card.cta}
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <Community lang={lang} />
+  </main>
+
+  <Footer lang={lang} />
+</Base>
